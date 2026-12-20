@@ -6,6 +6,10 @@ on:
   pull_request:
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     name: Build, unit tests and lint
@@ -73,4 +77,4 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
           ffmpeg -loglevel error -y -i demo.mp4 -vf "scale=540:-2,fps=24" -c:v libx264 -crf 27 -preset slow -an -movflags +faststart demo-small.mp4
           ls -l demo-small.mp4
-          echo "DEMO-B64-BEGIN"; base64 -w 0 demo-small.mp4; echo; echo "DEMO-B64-END"
+          echo "DEMO-B64-BEGIN"; base64 -w 4000 demo-small.mp4 | sed "s/^/B64:/"; echo "DEMO-B64-END"
