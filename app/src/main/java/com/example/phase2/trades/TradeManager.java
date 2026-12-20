@@ -120,6 +120,30 @@ public class TradeManager extends Manager implements Serializable {
     }
 
     /**
+     * A readable one-line description of a trade for lists, from one trader's
+     * point of view, e.g. "Two-way trade with Arjun · temporary · 2 items".
+     * @param id The trade id
+     * @param username The trader viewing the list
+     * @return the description
+     */
+    public String describeTrade(int id, String username){
+        Trade trade = Objects.requireNonNull(tradeInventory.get(id));
+        String type = trade.getTradeType();
+        String kind;
+        switch (type == null ? "" : type) {
+            case "ONEWAY": kind = "One-way trade"; break;
+            case "TWOWAY": kind = "Two-way trade"; break;
+            case "ONLINE-ONEWAY": kind = "Online one-way trade"; break;
+            case "ONLINE-TWOWAY": kind = "Online two-way trade"; break;
+            default: kind = "Trade";
+        }
+        int items = trade.getItems() == null ? 0 : trade.getItems().size();
+        return kind + " with " + trade.getOtherTrader(username)
+                + " · " + (trade.isPermanent() ? "permanent" : "temporary")
+                + " · " + items + (items == 1 ? " item" : " items");
+    }
+
+    /**
      * Getter for the identifier of TradeManager
      * @return a String representing the identifier
      */

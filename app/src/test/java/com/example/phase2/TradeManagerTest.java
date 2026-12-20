@@ -26,6 +26,8 @@ public class TradeManagerTest {
         assertEquals("arjun", trades.getOtherTrader(second, "sam"));
 
         assertEquals(Arrays.asList(first, second), trades.getIncompleteTrades(Arrays.asList(first, second)));
+        assertEquals("One-way trade with sam · permanent · 1 item", trades.describeTrade(first, "arjun"));
+        assertEquals("Two-way trade with sam · temporary · 2 items", trades.describeTrade(second, "arjun"));
         trades.setTradeCompleted(first);
         assertEquals(Collections.singletonList(second), trades.getIncompleteTrades(Arrays.asList(first, second)));
     }
