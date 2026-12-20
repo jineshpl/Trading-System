@@ -1,4 +1,6 @@
 package com.example.phase2.menus;
+
+import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -134,6 +136,8 @@ public class TraderActivity extends BundleActivity {
      * This is called when the user presses the back button. It forbids user from going back to
      * the previous activity and displays a toast that notifies the user that you cannot go back.
      */
+    // Deliberately replaces the default Back behaviour (e.g. stays on the main menu).
+    @SuppressLint("MissingSuperCall")
     @Override
     public void onBackPressed() {
         Toast.makeText(this,

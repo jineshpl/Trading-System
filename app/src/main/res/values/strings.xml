@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Phase2</string>
+    <string name="app_name">Trading System</string>
     <string name="trading_system">Trading System</string>
     <string name="username">Username</string>
     <string name="password">Password</string>
@@ -191,4 +191,6 @@
     <string name="cannot_deactivate_frozen">You cannot deactivate your account when it\'s frozen</string>
     <string name="cannot_activate_frozen">You cannot activate your account when it\'s frozen</string>
     <string name="most_recently_traded_items">Most Recently Traded Items:</string>
+    <string name="searchItemsHint">Search by name, category or description</string>
+    <string name="noItemsMatch">No items match your search.</string>
 </resources>

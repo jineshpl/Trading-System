@@ -2,10 +2,14 @@ package com.example.phase2.item_browsing_activities;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.EditText;
 import android.widget.ListView;
+import android.widget.TextView;
 
 import com.example.phase2.R;
 import com.example.phase2.items.ItemManager;
@@ -70,28 +74,51 @@ public class BrowseItemsActivity extends UpdatableBundleActivity implements Clic
                 tempItemList.remove(i);
             }
         }
-        final List<Integer> itemList = tempItemList;
-        List<String> itemNameList = new ArrayList<>();
-        for (Integer item : itemList) {
-            itemNameList.add(itemManager.getItemName(item));
-        }
+        final List<Integer> allItems = tempItemList;
         setContentView(R.layout.activity_browse_items);
-        ListView listView = findViewById(R.id.selectItem);
-        ArrayAdapter<String> allItemsAdapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_list_item_1, itemNameList);
-        listView.setAdapter(allItemsAdapter);
+        final ListView listView = findViewById(R.id.selectItem);
+        final TextView emptyView = findViewById(R.id.noItemsMatch);
+        listView.setEmptyView(emptyView);
+        final List<Integer> shown = new ArrayList<>(allItems);
+        final ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_list_item_1, summaries(shown));
+        listView.setAdapter(adapter);
         listView.setOnItemClickListener(new AdapterView.OnItemClickListener(){
             @Override
             public void onItemClick(AdapterView<?> adapterView, View view, int i, long l) {
-                chosenItem = itemList.get(i);
+                chosenItem = shown.get(i);
                 displayItemOptions();
+            }
+        });
+
+        // Search by name, category or description as the user types.
+        EditText search = findViewById(R.id.searchItems);
+        search.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) { }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                shown.clear();
+                shown.addAll(itemManager.searchItems(allItems, s.toString()));
+                adapter.clear();
+                adapter.addAll(summaries(shown));
+                adapter.notifyDataSetChanged();
             }
         });
     }
 
-    /**
-     * Listener for the back button, go back to the last menu
-     */
+    private List<String> summaries(List<Integer> ids){
+        List<String> list = new ArrayList<>();
+        for (Integer id : ids) {
+            list.add(itemManager.getItemSummary(id));
+        }
+        return list;
+    }
+
     @Override
     public void onBackPressed() {
         replaceUseCase(traderManager);

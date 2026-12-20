@@ -1,5 +1,7 @@
 package com.example.phase2.menus;
 
+import android.annotation.SuppressLint;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -125,6 +127,8 @@ public class AdminActivity extends BundleActivity {
     /**
      * Listens for a back button press and notifies the user that they've reached the menu for Admins
      */
+    // Deliberately replaces the default Back behaviour (e.g. stays on the main menu).
+    @SuppressLint("MissingSuperCall")
     @Override
     public void onBackPressed() {
         Toast.makeText(this,

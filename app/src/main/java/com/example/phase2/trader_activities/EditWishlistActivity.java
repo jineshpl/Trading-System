@@ -1,5 +1,7 @@
 package com.example.phase2.trader_activities;
 
+import android.annotation.SuppressLint;
+
 import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -45,6 +47,8 @@ public class EditWishlistActivity extends BundleActivity implements ClickableLis
     /**
      * Called when the back button is pressed
      */
+    // Deliberately replaces the default Back behaviour (e.g. stays on the main menu).
+    @SuppressLint("MissingSuperCall")
     @Override
     public void onBackPressed(){
         replaceUseCase(itemManager);

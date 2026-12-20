@@ -45,14 +45,13 @@ public class Admin extends User implements Serializable {
 
     /**
      * Converts the admin to a string representation.
-     * @return a string of the admin's username, password, and date created
+     * @return a string of the admin's username and date created (never the password)
      */
     @NonNull
     @Override
     public String toString() {
         return "Admin{" +
                 "username='" + super.getUsername() + '\'' +
-                ", password='" + super.getPassword() + '\'' +
                 ", dateCreated=" + super.getDateCreated() +
                 '}';
     }

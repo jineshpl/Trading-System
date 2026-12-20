@@ -23,12 +23,37 @@
         android:layout_centerHorizontal="true"
         android:text="@string/selectAnItem" />
 
-    <ListView
+    <EditText
+        android:id="@+id/searchItems"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         android:layout_below="@+id/allItemsDescription"
-        android:layout_marginTop="10dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="16dp"
+        android:autofillHints=""
+        android:drawableStart="@android:drawable/ic_menu_search"
+        android:drawablePadding="8dp"
+        android:hint="@string/searchItemsHint"
+        android:imeOptions="actionSearch"
+        android:inputType="text"
+        android:minHeight="48dp" />
+
+    <ListView
         android:id="@+id/selectItem"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        />
+        android:layout_below="@+id/searchItems"
+        android:layout_marginTop="8dp" />
+
+    <TextView
+        android:id="@+id/noItemsMatch"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/searchItems"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="24dp"
+        android:text="@string/noItemsMatch"
+        android:visibility="gone" />
 
 </RelativeLayout>

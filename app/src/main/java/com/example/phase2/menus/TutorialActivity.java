@@ -1,5 +1,7 @@
 package com.example.phase2.menus;
 
+import android.annotation.SuppressLint;
+
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
@@ -27,6 +29,8 @@ public class TutorialActivity extends BundleActivity {
     /**
      * Called when the back button is pressed
      */
+    // Deliberately replaces the default Back behaviour (e.g. stays on the main menu).
+    @SuppressLint("MissingSuperCall")
     @Override
     public void onBackPressed(){
         finish();

@@ -72,11 +72,11 @@ public class ConfigGateway {
 
     private void loadClasses() throws IOException {
         try {
-            adminActions = (AdminActions) readInfo(contextFilesDir + ADMINPATH);
-            meetingManager = (MeetingManager) readInfo(contextFilesDir + MEETINGPATH);
-            itemManager = (ItemManager) readInfo(contextFilesDir + ITEMPATH);
-            tradeManager = (TradeManager) readInfo(contextFilesDir + TRADEPATH);
-            traderManager = (TraderManager) readInfo(contextFilesDir + TRADERPATH);
+            adminActions = (AdminActions) readInfo(new File(contextFilesDir, ADMINPATH).getPath());
+            meetingManager = (MeetingManager) readInfo(new File(contextFilesDir, MEETINGPATH).getPath());
+            itemManager = (ItemManager) readInfo(new File(contextFilesDir, ITEMPATH).getPath());
+            tradeManager = (TradeManager) readInfo(new File(contextFilesDir, TRADEPATH).getPath());
+            traderManager = (TraderManager) readInfo(new File(contextFilesDir, TRADERPATH).getPath());
 
         } catch (IOException | ClassNotFoundException e) {
             e.printStackTrace();
@@ -120,11 +120,11 @@ public class ConfigGateway {
      * @param bundle The Bundle of use case manager classes
      */
     public void saveBundle(Bundle bundle) throws IOException {
-        saveInfo(contextFilesDir + ADMINPATH, bundle.getSerializable("AdminActions"));
-        saveInfo(contextFilesDir + MEETINGPATH, bundle.getSerializable("MeetingManager"));
-        saveInfo(contextFilesDir + ITEMPATH, bundle.getSerializable("ItemManager"));
-        saveInfo(contextFilesDir + TRADEPATH, bundle.getSerializable("TradeManager"));
-        saveInfo(contextFilesDir + TRADERPATH, bundle.getSerializable("TraderManager"));
+        saveInfo(new File(contextFilesDir, ADMINPATH).getPath(), bundle.getSerializable("AdminActions"));
+        saveInfo(new File(contextFilesDir, MEETINGPATH).getPath(), bundle.getSerializable("MeetingManager"));
+        saveInfo(new File(contextFilesDir, ITEMPATH).getPath(), bundle.getSerializable("ItemManager"));
+        saveInfo(new File(contextFilesDir, TRADEPATH).getPath(), bundle.getSerializable("TradeManager"));
+        saveInfo(new File(contextFilesDir, TRADERPATH).getPath(), bundle.getSerializable("TraderManager"));
     }
 
     private void downloadUsers(){
@@ -157,17 +157,24 @@ public class ConfigGateway {
         HashMap<Integer, Item> tempMap = new HashMap<>();
         itemManager = new ItemManager(tempMap);
 
-        Integer id1 = itemManager.addItem("Bruh", "Arjun");
-        itemManager.editCategory(id1, "What do you think?");
-        itemManager.editDescription(id1, "bruhbruhbruh");
-        itemManager.editQualityRating(id1,5);
-        itemManager.changeStatusToAvailable(id1);
-
-        Integer id2 = itemManager.addItem("Apple", "Trader1");
-        itemManager.editCategory(id2, "Food");
-        itemManager.editDescription(id2, "It's an apple.");
-        itemManager.editQualityRating(id2, 8);
-        itemManager.changeStatusToAvailable(id2);
+        // A small, realistic catalogue so browsing and search have something to show.
+        String[][] catalogue = {
+                // name, owner, category, description, quality (1-10)
+                {"Mountain bike", "Arjun", "Sports", "21-speed hardtail, recently tuned. Great for trails.", "8"},
+                {"Bike helmet", "Trader1", "Sports", "Medium size, barely used, comes with a light.", "9"},
+                {"Acoustic guitar", "Arjun", "Music", "Yamaha full-size acoustic with a soft case and spare strings.", "7"},
+                {"Calculus textbook", "Trader2", "Books", "Stewart, 8th edition. Some highlighting in early chapters.", "6"},
+                {"The Hobbit (paperback)", "Trader1", "Books", "Classic fantasy novel, good condition.", "8"},
+                {"Catan board game", "Arjun", "Games", "Complete set, all pieces included. Fun for 3-4 players.", "9"},
+                {"Desk lamp", "Trader2", "Home", "Adjustable LED lamp with three brightness levels.", "7"},
+                {"Bluetooth speaker", "Trader1", "Technology", "Portable and waterproof, about 10 hours of battery.", "8"},
+                {"Camping tent", "Jeffrey", "Outdoors", "Two-person dome tent, easy to set up.", "7"},
+        };
+        for (String[] row : catalogue) {
+            Integer id = itemManager.addItem(row[0], row[1]);
+            itemManager.addItemDetails(id, row[2], row[3], Integer.parseInt(row[4]));
+            itemManager.changeStatusToAvailable(id);
+        }
     }
 
     private void addFirstTrade(){
@@ -175,7 +182,7 @@ public class ConfigGateway {
         tradeManager = new TradeManager(new HashMap<Integer, Trade>());
         List<Integer> tempTradeItems = new ArrayList<>();
         tempTradeItems.add(itemManager.addItem("Bike", "Arjun"));
-        itemManager.addItemDetails(tempTradeItems.get(0), "Transportation", "Its a bike", 10);
+        itemManager.addItemDetails(tempTradeItems.get(0), "Transportation", "It's a bike", 10);
         itemManager.changeStatusToUnavailable(tempTradeItems.get(0));
         Integer tradeId = tradeManager.createTrade("Arjun", "Trader2", "ONEWAY", true, tempTradeItems);
         LocalDate tempDate = LocalDate.now();
@@ -192,8 +199,8 @@ public class ConfigGateway {
         Integer temp3 = itemManager.addItem("Watch", "Arjun");
         tempTradeItems2.add(temp2);
         tempTradeItems2.add(temp3);
-        itemManager.addItemDetails(temp2, "Clothing", "Its a jacket", 7);
-        itemManager.addItemDetails(temp3, "Accessories", "Its a watch", 5);
+        itemManager.addItemDetails(temp2, "Clothing", "It's a jacket", 7);
+        itemManager.addItemDetails(temp3, "Accessories", "It's a watch", 5);
         itemManager.changeStatusToUnavailable(temp2);
         itemManager.changeStatusToUnavailable(temp3);
         Integer tradeId2 = tradeManager.createTrade("Arjun", "Trader2", "TWOWAY", true, tempTradeItems2);
@@ -208,7 +215,7 @@ public class ConfigGateway {
     private void addThirdTrade(){
         List<Integer> tempTradeItems3 = new ArrayList<>();
         tempTradeItems3.add(itemManager.addItem("Light", "Arjun"));
-        itemManager.addItemDetails(tempTradeItems3.get(0), "Home", "Its a light", 10);
+        itemManager.addItemDetails(tempTradeItems3.get(0), "Home", "It's a light", 10);
         itemManager.changeStatusToUnavailable(tempTradeItems3.get(0));
         Integer tradeId3 = tradeManager.createTrade("Arjun", "Trader1", "ONEWAY", false, tempTradeItems3);
         LocalDate tempDate3 = LocalDate.now();
@@ -225,8 +232,8 @@ public class ConfigGateway {
         Integer temp7 = itemManager.addItem("Phone", "Arjun");
         tempTradeItems4.add(temp6);
         tempTradeItems4.add(temp7);
-        itemManager.addItemDetails(temp6, "Technology", "Its a laptop", 7);
-        itemManager.addItemDetails(temp7, "Technology", "Its a Phone", 5);
+        itemManager.addItemDetails(temp6, "Technology", "It's a laptop", 7);
+        itemManager.addItemDetails(temp7, "Technology", "It's a Phone", 5);
         itemManager.changeStatusToUnavailable(temp6);
         itemManager.changeStatusToUnavailable(temp7);
         Integer tradeId4 = tradeManager.createTrade("Arjun", "Trader1", "TWOWAY", false, tempTradeItems4);
@@ -243,7 +250,7 @@ public class ConfigGateway {
         Integer temp8 = itemManager.addItem("E-Book", "Trader1");
         tempTradeItems5.add(temp8);
         itemManager.changeStatusToUnavailable(temp8);
-        itemManager.addItemDetails(temp8, "Online", "Its an ebook", 10);
+        itemManager.addItemDetails(temp8, "Online", "It's an ebook", 10);
         Integer tradeId5 = tradeManager.createTrade("Arjun", "Trader1", "ONLINE-ONEWAY", true, tempTradeItems5);
         LocalDate tempDate5 = LocalDate.now();
         traderManager.addNewTrade("Arjun", tradeId5,tempDate5);
@@ -259,8 +266,8 @@ public class ConfigGateway {
         Integer temp10 = itemManager.addItem("E-Textbook", "Arjun");
         tempTradeItems6.add(temp9);
         tempTradeItems6.add(temp10);
-        itemManager.addItemDetails(temp9, "Online", "Its a ebook", 7);
-        itemManager.addItemDetails(temp10, "Online", "Its a textbook", 5);
+        itemManager.addItemDetails(temp9, "Online", "It's a ebook", 7);
+        itemManager.addItemDetails(temp10, "Online", "It's a textbook", 5);
         itemManager.changeStatusToUnavailable(temp9);
         itemManager.changeStatusToUnavailable(temp10);
         Integer tradeId6 = tradeManager.createTrade("Arjun", "Trader1", "ONLINE-TWOWAY", true, tempTradeItems6);

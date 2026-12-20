@@ -17,7 +17,7 @@ public abstract class User implements Serializable {
      */
     public User (String username, String password){
         this.username = username;
-        this.password = password;
+        this.password = PasswordHasher.hash(password);
         dateCreated = LocalDate.now().toString();
     }
 
@@ -29,7 +29,7 @@ public abstract class User implements Serializable {
      */
     public User (String username, String password, String date){
         this.username = username;
-        this.password = password;
+        this.password = PasswordHasher.hash(password);
         this.dateCreated = date;
     }
 
@@ -50,11 +50,19 @@ public abstract class User implements Serializable {
     }
 
     /**
-     * Getter for password
-     * @return this User's password
+     * Checks a password attempt against the stored hash. Accounts saved by
+     * older versions of the app kept plain-text passwords; those still work and
+     * are upgraded to a hash on the first successful check.
+     * @param attempt the password the user typed
+     * @return whether it matches
      */
-    public String getPassword (){
-        return password;
+    public boolean checkPassword(String attempt){
+        if (PasswordHasher.isHash(password)) {
+            return PasswordHasher.verify(attempt, password);
+        }
+        boolean matches = password != null && password.equals(attempt);
+        if (matches) password = PasswordHasher.hash(attempt);
+        return matches;
     }
 
     /**
@@ -78,6 +86,6 @@ public abstract class User implements Serializable {
      * @param password this User's new password
      */
     public void setPassword(String password) {
-        this.password = password;
+        this.password = PasswordHasher.hash(password);
     }
 }

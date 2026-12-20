@@ -402,10 +402,45 @@ public class ItemManager extends Manager implements Serializable {
         Objects.requireNonNull(items.get(id)).setStatus(ItemStatus.INACTIVE_AVA);
     }
 
-    public Foo shooTheFoo(String s){
-        FooFactory fooFac = new FooFactory();
-        Foo foo = fooFac.getFoo;
-        foo.shoo();
-        return foo;
+    /**
+     * Filters items by a search query. An item matches when every word of the
+     * query appears (ignoring case) in its name, category or description.
+     * @param itemIds the items to search within, in display order
+     * @param query the text typed by the user; blank matches everything
+     * @return the matching item ids, in the same order as itemIds
+     */
+    public List<Integer> searchItems(List<Integer> itemIds, String query){
+        List<Integer> matches = new ArrayList<>();
+        String trimmed = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
+        String[] words = trimmed.isEmpty() ? new String[0] : trimmed.split("\\s+");
+        for (Integer id : itemIds) {
+            Item item = items.get(id);
+            if (item == null) continue;
+            String haystack = (nullToEmpty(item.getName()) + " " + nullToEmpty(item.getCategory()) + " "
+                    + nullToEmpty(item.getDescription())).toLowerCase(Locale.ROOT);
+            boolean all = true;
+            for (String word : words) {
+                if (!haystack.contains(word)) { all = false; break; }
+            }
+            if (all) matches.add(id);
+        }
+        return matches;
+    }
+
+    /**
+     * A one-line summary of an item for lists, e.g. "Bike · Sports · quality 8/10".
+     * @param itemId the id of the item
+     * @return the summary
+     */
+    public String getItemSummary(Integer itemId){
+        Item item = Objects.requireNonNull(items.get(itemId));
+        StringBuilder sb = new StringBuilder(nullToEmpty(item.getName()));
+        if (item.getCategory() != null && !item.getCategory().isEmpty()) sb.append(" · ").append(item.getCategory());
+        if (item.getQualityRating() > 0) sb.append(" · quality ").append(item.getQualityRating()).append("/10");
+        return sb.toString();
+    }
+
+    private static String nullToEmpty(String s){
+        return s == null ? "" : s;
     }
 }

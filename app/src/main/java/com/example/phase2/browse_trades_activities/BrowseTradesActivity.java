@@ -11,14 +11,17 @@ import com.example.phase2.R;
 import com.example.phase2.meetings.MeetingManager;
 import com.example.phase2.highabstract.ClickableList;
 import com.example.phase2.highabstract.UpdatableBundleActivity;
+import com.example.phase2.trades.TradeManager;
 import com.example.phase2.users.TraderManager;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class BrowseTradesActivity extends UpdatableBundleActivity implements ClickableList {
 
     private MeetingManager meetingManager;
     private TraderManager traderManager;
+    private TradeManager tradeManager;
     private String currentTrader;
     private Integer trade;
     /**
@@ -39,6 +42,7 @@ public class BrowseTradesActivity extends UpdatableBundleActivity implements Cli
     protected void updateUseCases(){
         meetingManager = (MeetingManager) getUseCase(MEETINGKEY);
         traderManager = (TraderManager) getUseCase(TRADERKEY);
+        tradeManager = (TradeManager) getUseCase(TRADEKEY);
         viewList();
     }
     /**
@@ -47,8 +51,12 @@ public class BrowseTradesActivity extends UpdatableBundleActivity implements Cli
     public void viewList(){
         final List<Integer> onGoingTrades = meetingManager.getOnGoingMeetings(traderManager.getTrades(currentTrader));
         ListView listView = findViewById(R.id.tradesList1);
-        ArrayAdapter<Integer> allTradesAdapter = new ArrayAdapter<>(this,
-               android.R.layout.simple_list_item_1, onGoingTrades);
+        List<String> descriptions = new ArrayList<>();
+        for (Integer id : onGoingTrades) {
+            descriptions.add(tradeManager.describeTrade(id, currentTrader));
+        }
+        ArrayAdapter<String> allTradesAdapter = new ArrayAdapter<>(this,
+               android.R.layout.simple_list_item_1, descriptions);
         listView.setAdapter(allTradesAdapter);
         listView.setOnItemClickListener(new AdapterView.OnItemClickListener(){
            @Override

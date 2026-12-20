@@ -58,7 +58,7 @@ public class AdminActions extends Manager implements Serializable, Loginable {
     public boolean login(String username, String password) {
         if (admins.containsKey(username)) {
             return Objects.requireNonNull(admins.get(username)).isApproved()
-                    && Objects.requireNonNull(admins.get(username)).getPassword().equals(password);
+                    && Objects.requireNonNull(admins.get(username)).checkPassword(password);
         } else {
             return false;
         }
