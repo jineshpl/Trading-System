@@ -31,7 +31,6 @@ android {
     lint {
         abortOnError true
         textReport true
-        textOutput file('stdout')
         // Fail on real problems, not on "a newer library version exists".
         disable 'GradleDependency', 'NewerVersionAvailable', 'OldTargetApi'
     }

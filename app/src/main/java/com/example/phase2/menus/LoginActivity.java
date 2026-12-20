@@ -1,5 +1,7 @@
 package com.example.phase2.menus;
 
+import android.annotation.SuppressLint;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -80,6 +82,8 @@ public class LoginActivity extends UpdatableBundleActivity {
     /**
      * Called when the activity has detected the user's press of the back key.
      */
+    // Deliberately replaces the default Back behaviour (e.g. stays on the main menu).
+    @SuppressLint("MissingSuperCall")
     @Override
     public void onBackPressed(){}
 

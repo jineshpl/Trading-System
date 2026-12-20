@@ -1,5 +1,7 @@
 package com.example.phase2.highabstract;
 
+import android.annotation.SuppressLint;
+
 import android.content.Intent;
 import android.os.Bundle;
 
@@ -56,6 +58,8 @@ public abstract class BundleActivity extends AppCompatActivity {
     /**
      * Called when the activity has detected the user's press of the back key.
      */
+    // Deliberately replaces the default Back behaviour (e.g. stays on the main menu).
+    @SuppressLint("MissingSuperCall")
     @Override
     public void onBackPressed() {
         Intent intent = new Intent();
