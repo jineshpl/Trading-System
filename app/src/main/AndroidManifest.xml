@@ -13,7 +13,6 @@
         <activity android:name=".tutorial_activities.TutorialBrowseItemsActivity" />
         <activity android:name=".menus.TutorialActivity" />
         <activity android:name=".undo_activities.UndoRemoveItem" />
-        <activity android:name=".undo_activities.UndoProposeTrade" />
         <activity android:name=".undo_activities.UndoConfirmTrade" />
         <activity android:name=".undo_activities.UndoAgreeTrade" />
         <activity android:name=".undo_activities.UndoEditMeeting" />
