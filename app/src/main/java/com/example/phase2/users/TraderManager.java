@@ -33,7 +33,7 @@ public class TraderManager extends Manager implements Serializable, Loginable {
      */
     public boolean login(String username, String password){
         if(users.containsKey(username)){
-            return Objects.requireNonNull(users.get(username)).getPassword().equals(password);
+            return Objects.requireNonNull(users.get(username)).checkPassword(password);
         }
         return false;
     }

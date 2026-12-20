@@ -40,6 +40,14 @@ public class Item implements Serializable {
     }
 
     /**
+     * Getter for the item's category.
+     * @return the category, or null if none was set
+     */
+    public String getCategory(){
+        return category;
+    }
+
+    /**
      * Gets the item's description.
      * @return the string the item is categorized as
      */
