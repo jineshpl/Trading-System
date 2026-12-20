@@ -6,7 +6,12 @@ items, browse and search what others offer, propose one-way or two-way trades
 them. Admins approve items, manage trade limits, freeze accounts that break the
 rules, and can undo certain actions.
 
-DEMO_SECTION
+<p align="center">
+  <img src="docs/demo.gif" alt="Demo: signing in, searching items, opening an item and viewing trades" width="300">
+</p>
+
+<p align="center"><em>Recorded on an Android emulator in CI: signing in, searching
+items, opening an item and the trades list. <a href="docs/demo.mp4">MP4 version</a>.</em></p>
 
 Built as a team project for CSC207 (Software Design) at the University of
 Toronto to practise clean architecture, SOLID and design patterns, and
