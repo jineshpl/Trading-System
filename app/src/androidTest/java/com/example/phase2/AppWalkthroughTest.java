@@ -11,6 +11,7 @@ import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
+import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.anything;
 import static org.hamcrest.Matchers.containsString;
 
@@ -53,7 +54,10 @@ public class AppWalkthroughTest {
 
         onView(withText(R.string.trader_option1)).perform(click());
         pause(1500);
-        onView(withText(containsString("Mountain bike"))).check(matches(isDisplayed()));
+        // Trader2 wants Arjun's bike and Arjun wants Trader2's textbook, so it's listed first.
+        onData(anything()).inAdapterView(withId(R.id.selectItem)).atPosition(0)
+                .check(matches(withText(allOf(containsString("Mountain bike"),
+                        containsString("Good swap"), containsString("Calculus textbook")))));
 
         onView(withId(R.id.searchItems)).perform(typeText("book"), closeSoftKeyboard());
         pause(1500);
