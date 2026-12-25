@@ -6,6 +6,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -66,6 +69,12 @@ jobs:
             sleep 2; adb shell pkill -INT screenrecord || true; sleep 3
             adb pull /sdcard/demo.mp4 demo.mp4
             grep -q "OK (1 test)" instrument.txt
+            adb shell pm clear com.example.phase2
+            adb shell am instrument -w -e class com.example.phase2.ProposeSwapTest com.example.phase2.test/androidx.test.runner.AndroidJUnitRunner | tee propose.txt
+            grep -q "OK (1 test)" propose.txt
+            adb shell pm clear com.example.phase2
+            adb shell am instrument -w -e class com.example.phase2.CompleteTradeTest com.example.phase2.test/androidx.test.runner.AndroidJUnitRunner | tee complete.txt
+            grep -q "OK (1 test)" complete.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -25,6 +25,8 @@ modernized since.
 - **Swap suggestions:** when an item's owner has something of yours on their
   wishlist, the browse list says so and moves it up. Items you both want from
   each other come first.
+- **Your profile:** the three traders you've completed the most trades with, and
+  what you traded last.
 - **Rules the system enforces:** a weekly trade limit, a cap on incomplete
   trades, and a lend-before-you-borrow ratio; accounts that break them get
   flagged for an admin.

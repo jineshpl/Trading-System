@@ -192,6 +192,11 @@
     <string name="cannot_activate_frozen">You cannot activate your account when it\'s frozen</string>
     <string name="most_recently_traded_items">Most Recently Traded Items:</string>
     <string name="searchItemsHint">Search by name, category or description</string>
+    <string name="noTradingPartners">No completed trades yet</string>
+    <plurals name="tradingPartner">
+        <item quantity="one">%1$s (%2$d trade)</item>
+        <item quantity="other">%1$s (%2$d trades)</item>
+    </plurals>
     <string name="noItemsMatch">No items match your search.</string>
     <string name="swapOwnerWants">%1$s wants your: %2$s</string>
     <string name="swapMutual">★ Good swap: you want this, and %1$s wants your: %2$s</string>

@@ -7,7 +7,7 @@ import android.widget.TextView;
 
 import com.example.phase2.R;
 import com.example.phase2.items.ItemManager;
-import com.example.phase2.meetings.MeetingManager;
+import com.example.phase2.trades.TradeHistory;
 import com.example.phase2.trades.TradeManager;
 import com.example.phase2.highabstract.BundleActivity;
 import com.example.phase2.highabstract.ClickableList;
@@ -15,13 +15,11 @@ import com.example.phase2.users.TraderManager;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.TreeMap;
-import java.util.TreeSet;
 
 public class ViewMyUserInfoActivity extends BundleActivity implements ClickableList {
 
     private TradeManager tradeManager;
-    private MeetingManager meetingManager;
+    private TradeHistory history;
     private TraderManager traderManager;
     private String currentTrader;
     private ItemManager itemManager;
@@ -38,7 +36,6 @@ public class ViewMyUserInfoActivity extends BundleActivity implements ClickableL
         itemManager = (ItemManager) getUseCase(ITEMKEY);
         traderManager = (TraderManager) getUseCase(TRADERKEY);
         tradeManager = (TradeManager) getUseCase(TRADEKEY);
-        meetingManager = (MeetingManager) getUseCase(MEETINGKEY);
         currentTrader = getUsername();
         setContentView(R.layout.activity_view_my_user_info);
 
@@ -58,74 +55,39 @@ public class ViewMyUserInfoActivity extends BundleActivity implements ClickableL
         else{
             changeText((TextView) findViewById(R.id.textView6), "Status: Trading Available");
         }
-        List<Integer> trades = traderManager.getTrades(currentTrader);
-        TreeSet<String> traders = findsTopTraders(trades);
-        if(traders.size() >= 1) {
-            changeText((TextView) findViewById(R.id.textView13), traders.toArray()[traders.size() - 1].toString());
-                if(traders.size() >= 2) {
-                    changeText((TextView) findViewById(R.id.textView11), traders.toArray()[traders.size() - 2].toString());
-                        if(traders.size() >= 3) {
-                            changeText((TextView) findViewById(R.id.textView12), traders.toArray()[traders.size() - 3].toString());
-                        }
-                }
-        }
+        history = new TradeHistory(tradeManager, currentTrader, traderManager.getTrades(currentTrader));
+        showTopPartners();
         viewList();
+    }
+
+    private void showTopPartners(){
+        int[] rows = {R.id.textView13, R.id.textView11, R.id.textView12}; // top to bottom
+        List<String> partners = history.getTopPartners(rows.length);
+        if (partners.isEmpty()) {
+            changeText((TextView) findViewById(rows[0]), getString(R.string.noTradingPartners));
+        }
+        for (int i = 0; i < partners.size(); i++) {
+            int count = history.countTradesWith(partners.get(i));
+            changeText((TextView) findViewById(rows[i]), getResources().getQuantityString(
+                    R.plurals.tradingPartner, count, partners.get(i), count));
+        }
     }
 
     /**
      * the method needed to run the ListView in ViewMyUserInfo activity
      */
     public void viewList(){
-        final List<String> recentTrades = findRecentTrades();
+        final List<String> recentItems = new ArrayList<>();
+        for (Integer id : history.getTradedItems()) {
+            recentItems.add(itemManager.getItemName(id));
+        }
         ListView listView = findViewById(R.id.recent_trades);
         ArrayAdapter<String> allTradesAdapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_list_item_1, recentTrades);
+                android.R.layout.simple_list_item_1, recentItems);
         listView.setAdapter(allTradesAdapter);
     }
 
     private void changeText(TextView textView, String message){
             textView.setText(message);
-    }
-
-    @SuppressWarnings("ConstantConditions")
-    private TreeSet<String> findsTopTraders(List<Integer> trades){
-        TreeMap<String, Integer> tradingPartners = new TreeMap<>();
-        String traderToAdd;
-        for(Integer i: trades){
-            if (!tradeManager.getIncompleteTrades(trades).contains(i)) {
-                 traderToAdd = tradeManager.getOtherTrader(i, currentTrader);
-                if (tradingPartners.containsKey(traderToAdd)) {
-                    tradingPartners.put(traderToAdd, tradingPartners.get(traderToAdd) + 1);
-                } else {
-                    tradingPartners.put(traderToAdd, 1);
-                }
-            }
-        }
-        return new TreeSet<>(tradingPartners.keySet());
-    }
-
-    private List<String> findRecentTrades(){
-        List<Integer> trades = traderManager.getTrades(currentTrader);
-        List<String> items = new ArrayList<>();
-
-        int n = trades.size();
-        for (int j = 1; j < n; j++) {
-            Integer bruh = trades.get(j);
-            int i = j-1;
-            while (i > -1 && tradeManager.getDateCreated(trades.get(i))
-                    .isAfter(tradeManager.getDateCreated(bruh))) {
-                trades.set(trades.get(i+1), trades.get(i));
-                i--;
-            }
-            trades.set(i+1, bruh);
-        }
-        for (int j = trades.size() - 1; j >= 0; j--) {
-            if (meetingManager.getMeetingStatus(trades.get(j)).equals("Completed")) {
-                for (Integer i: tradeManager.getItems(trades.get(j))) {
-                        items.add(itemManager.getItemName(i));
-                }
-            }
-        }
-        return items;
     }
 }
