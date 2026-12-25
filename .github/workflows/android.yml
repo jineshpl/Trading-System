@@ -75,6 +75,8 @@ jobs:
             adb shell pm clear com.example.phase2
             adb shell am instrument -w -e class com.example.phase2.CompleteTradeTest com.example.phase2.test/androidx.test.runner.AndroidJUnitRunner | tee complete.txt
             grep -q "OK (1 test)" complete.txt
+            adb shell am instrument -w -e class com.example.phase2.highabstract.NoResultTest com.example.phase2.test/androidx.test.runner.AndroidJUnitRunner | tee noresult.txt
+            grep -q "OK (1 test)" noresult.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:

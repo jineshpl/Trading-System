@@ -21,7 +21,10 @@ public abstract class UpdatableBundleActivity extends BundleActivity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        updateUseCases();
+        // With nothing new, this would only save this screen's older data over newer data.
+        if (hasExtras(data)) {
+            updateUseCases();
+        }
     }
 
     /**

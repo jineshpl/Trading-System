@@ -51,8 +51,19 @@ public abstract class BundleActivity extends AppCompatActivity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        assert data != null;
-        bundle = data.getExtras();
+        if (hasExtras(data)) {
+            bundle = data.getExtras();
+        }
+    }
+
+    /**
+     * Whether a closed screen handed its data back. Screens that open another one and then
+     * finish, as logging out does, don't: the screen they opened has the data instead.
+     * @param data the Intent given to onActivityResult
+     * @return true iff there is something to use
+     */
+    static boolean hasExtras(@Nullable Intent data) {
+        return data != null && data.getExtras() != null;
     }
 
     /**
