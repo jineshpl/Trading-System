@@ -3,6 +3,7 @@ package com.example.phase2.item_browsing_activities;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
+import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.view.View;
 import android.widget.AdapterView;
@@ -17,6 +18,7 @@ import com.example.phase2.dialogs.DialogFactory;
 import com.example.phase2.highabstract.ClickableList;
 import com.example.phase2.highabstract.Dialogable;
 import com.example.phase2.highabstract.UpdatableBundleActivity;
+import com.example.phase2.trades.SwapMatcher;
 import com.example.phase2.users.TraderManager;
 
 import java.util.ArrayList;
@@ -29,6 +31,8 @@ public class BrowseItemsActivity extends UpdatableBundleActivity implements Clic
     private String currentTrader;
     private int chosenItem;
     private boolean useLocation;
+    private SwapMatcher swapMatcher;
+    private Runnable refreshList;
 
     /**
      * Updates the useCases
@@ -36,6 +40,9 @@ public class BrowseItemsActivity extends UpdatableBundleActivity implements Clic
     protected void updateUseCases(){
         itemManager = (ItemManager) getUseCase(ITEMKEY);
         traderManager = (TraderManager) getUseCase(TRADERKEY);
+        swapMatcher = new SwapMatcher(itemManager, traderManager, currentTrader);
+        // Coming back from an item: the wishlist may have changed, and the matches with it.
+        if (refreshList != null) refreshList.run();
     }
 
     /**create the activity
@@ -79,7 +86,7 @@ public class BrowseItemsActivity extends UpdatableBundleActivity implements Clic
         final ListView listView = findViewById(R.id.selectItem);
         final TextView emptyView = findViewById(R.id.noItemsMatch);
         listView.setEmptyView(emptyView);
-        final List<Integer> shown = new ArrayList<>(allItems);
+        final List<Integer> shown = swapMatcher.bestMatchesFirst(allItems);
         final ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
                 android.R.layout.simple_list_item_1, summaries(shown));
         listView.setAdapter(adapter);
@@ -92,7 +99,15 @@ public class BrowseItemsActivity extends UpdatableBundleActivity implements Clic
         });
 
         // Search by name, category or description as the user types.
-        EditText search = findViewById(R.id.searchItems);
+        final EditText search = findViewById(R.id.searchItems);
+        refreshList = () -> {
+            shown.clear();
+            shown.addAll(itemManager.searchItems(
+                    swapMatcher.bestMatchesFirst(allItems), search.getText().toString()));
+            adapter.clear();
+            adapter.addAll(summaries(shown));
+            adapter.notifyDataSetChanged();
+        };
         search.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
@@ -102,11 +117,7 @@ public class BrowseItemsActivity extends UpdatableBundleActivity implements Clic
 
             @Override
             public void afterTextChanged(Editable s) {
-                shown.clear();
-                shown.addAll(itemManager.searchItems(allItems, s.toString()));
-                adapter.clear();
-                adapter.addAll(summaries(shown));
-                adapter.notifyDataSetChanged();
+                refreshList.run();
             }
         });
     }
@@ -114,9 +125,26 @@ public class BrowseItemsActivity extends UpdatableBundleActivity implements Clic
     private List<String> summaries(List<Integer> ids){
         List<String> list = new ArrayList<>();
         for (Integer id : ids) {
-            list.add(itemManager.getItemSummary(id));
+            String hint = swapHint(id);
+            String summary = itemManager.getItemSummary(id);
+            list.add(hint.isEmpty() ? summary : summary + "\n" + hint);
         }
         return list;
+    }
+
+    /**
+     * What to say about an item whose owner wants something from the current trader.
+     * @param itemId the id of the item
+     * @return the hint, or an empty string if the owner wants nothing they have
+     */
+    private String swapHint(Integer itemId){
+        List<String> names = new ArrayList<>();
+        for (Integer id : swapMatcher.getItemsOwnerWants(itemId)) {
+            names.add(itemManager.getItemName(id));
+        }
+        if (names.isEmpty()) return "";
+        return getString(swapMatcher.isMutual(itemId) ? R.string.swapMutual : R.string.swapOwnerWants,
+                itemManager.getOwner(itemId), TextUtils.join(", ", names));
     }
 
     @Override

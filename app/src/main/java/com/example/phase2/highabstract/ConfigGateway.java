@@ -175,6 +175,17 @@ public class ConfigGateway {
             itemManager.addItemDetails(id, row[2], row[3], Integer.parseInt(row[4]));
             itemManager.changeStatusToAvailable(id);
         }
+
+        // Wishlists that match up, so browsing has swaps to suggest.
+        addToWishlist("Trader2", "Mountain bike");
+        addToWishlist("Arjun", "Calculus textbook");
+        addToWishlist("Trader1", "Desk lamp");
+    }
+
+    private void addToWishlist(String username, String itemName){
+        for (Integer id : itemManager.getAllApprovedItemsIDs(username)) {
+            if (itemManager.getItemName(id).equals(itemName)) traderManager.addToWishlist(username, id);
+        }
     }
 
     private void addFirstTrade(){

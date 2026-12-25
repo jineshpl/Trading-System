@@ -22,6 +22,9 @@ modernized since.
 - **Traders:** sign up, add items for approval, a wishlist, browse and **search
   items** (by name, category or description, optionally only in your home
   city), propose and edit trades, set up and confirm meetings.
+- **Swap suggestions:** when an item's owner has something of yours on their
+  wishlist, the browse list says so and moves it up. Items you both want from
+  each other come first.
 - **Rules the system enforces:** a weekly trade limit, a cap on incomplete
   trades, and a lend-before-you-borrow ratio; accounts that break them get
   flagged for an admin.

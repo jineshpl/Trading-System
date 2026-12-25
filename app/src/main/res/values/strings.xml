@@ -193,4 +193,6 @@
     <string name="most_recently_traded_items">Most Recently Traded Items:</string>
     <string name="searchItemsHint">Search by name, category or description</string>
     <string name="noItemsMatch">No items match your search.</string>
+    <string name="swapOwnerWants">%1$s wants your: %2$s</string>
+    <string name="swapMutual">★ Good swap: you want this, and %1$s wants your: %2$s</string>
 </resources>
