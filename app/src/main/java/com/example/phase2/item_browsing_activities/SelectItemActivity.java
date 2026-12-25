@@ -28,7 +28,7 @@ public class SelectItemActivity extends BundleActivity implements Dialogable, Cl
     private Integer chosenItem;
     private Integer myItem;
     private boolean oneWay;
-    private boolean temporary;
+    private boolean permanent;
     private boolean online;
     /**
      * Called when the activity is starting.
@@ -45,7 +45,7 @@ public class SelectItemActivity extends BundleActivity implements Dialogable, Cl
         currentTrader = getUsername();
         chosenItem = bundle.getInt("ChosenItem");
         oneWay = bundle.getBoolean("OneWay");
-        temporary = bundle.getBoolean("Temporary");
+        permanent = bundle.getBoolean("Permanent");
         online = bundle.getBoolean("Online");
         openDialog();
     }
@@ -109,7 +109,7 @@ public class SelectItemActivity extends BundleActivity implements Dialogable, Cl
         Intent intent = new Intent(this, EnterInfoProposeTradeActivity.class);
         intent.putExtra("ChosenItem", chosenItem);
         intent.putExtra("MyItem", myItem);
-        intent.putExtra("Temporary", temporary);
+        intent.putExtra("Permanent", permanent);
         intent.putExtra("OneWay", oneWay);
         intent.putExtra("Online", online);
         putBundle(intent);
